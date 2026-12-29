@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <clipPath id="visiraShieldClip">
+      <path d="M256 54 L420 118 C420 170 420 218 416 254 C405 344 342 414 256 458 C170 414 107 344 96 254 C92 218 92 170 92 118 Z"/>
+    </clipPath>
+  </defs>
+  <rect width="512" height="512" fill="#F5F7FA"/>
+  <g clip-path="url(#visiraShieldClip)">
+    <!-- Top-left facet: Vault Yellow -->
+    <polygon points="256,50 86,118 256,168" fill="#FCFA70"/>
+    <!-- Upper-left facet: Vault Yellow -->
+    <polygon points="86,118 256,168 256,294 86,246" fill="#FCFA70"/>
+    <!-- Top-right facet: Vault Aqua -->
+    <polygon points="256,50 426,118 256,168" fill="#85CED1"/>
+    <!-- Upper-right facet: Vault Aqua -->
+    <polygon points="426,118 256,168 256,294 426,246" fill="#85CED1"/>
+    <!-- Lower-left facet: Vault Aqua -->
+    <polygon points="86,246 256,294 256,464 86,464" fill="#85CED1"/>
+    <!-- Lower-right facet: Vault Navy -->
+    <polygon points="426,246 256,294 256,464 426,464" fill="#394671"/>
+  </g>
+  <!-- Crisp white downward-pointing key with hexagonal bow and two right-side rectangular teeth -->
+  <g fill="#FFFFFF">
+    <path fill-rule="evenodd" d="M256 148 L306 177 L306 235 L256 264 L206 235 L206 177 Z M256 179 L232 193 L232 219 L256 233 L280 219 L280 193 Z"/>
+    <rect x="242" y="256" width="28" height="126"/>
+    <rect x="270" y="312" width="44" height="22"/>
+    <rect x="270" y="346" width="34" height="22"/>
+  </g>
+</svg>

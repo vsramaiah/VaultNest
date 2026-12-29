@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta name="theme-color" content="#F5F7FA" />
+  <meta name="description" content="VaultNest — Lightweight offline encrypted vault for passwords, bank details, cards, and notes." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="VaultNest" />
+  <title>VaultNest</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=57" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png?v=57" />
+  <link rel="stylesheet" href="./styles.css?v=84" />
+</head>
+<body>
+  <!-- AUTH / LOCK SCREEN -->
+  <main id="auth-screen" class="auth-screen">
+    <div class="auth-card auth-card-split">
+      <div class="auth-hero">
+        <div class="brand-badge" data-icon="brandShieldLarge" aria-hidden="true"></div>
+        <h1 class="brand-title">Welcome to VaultNest</h1>
+        <p id="auth-subtitle" class="auth-subtitle">Your private offline vault</p>
+      </div>
+
+      <div class="auth-sheet">
+        <form id="auth-form" class="auth-form" autocomplete="off">
+          <div class="auth-field">
+            <label class="field-label" for="auth-password">Master password</label>
+            <div class="input-with-action">
+              <input id="auth-password" type="password" placeholder="Enter master password" required autocomplete="current-password" />
+              <button type="button" class="icon-btn" id="auth-toggle-pw" data-icon="eye" aria-label="Show password" title="Show password"></button>
+            </div>
+            <div id="pw-strength-meter" class="pw-strength-meter hidden" aria-hidden="true">
+              <span class="pw-seg"></span>
+              <span class="pw-seg"></span>
+              <span class="pw-seg"></span>
+              <span class="pw-seg"></span>
+            </div>
+          </div>
+
+          <div id="auth-confirm-wrap" class="auth-field hidden">
+            <label class="field-label" for="auth-password-confirm">Confirm master password</label>
+            <div class="input-with-action">
+              <input id="auth-password-confirm" type="password" placeholder="Re-enter master password" autocomplete="new-password" />
+              <button type="button" class="icon-btn" id="auth-toggle-pw-confirm" data-icon="eye" aria-label="Show password" title="Show password"></button>
+            </div>
+          </div>
+
+          <p id="auth-error" class="inline-notice hidden" role="alert"></p>
+
+          <button id="auth-submit-btn" type="submit" class="btn btn-primary btn-block btn-with-icon">
+            <span class="icon-inline" data-icon="lockSm"></span>
+            <span id="auth-submit-label">Unlock Vault</span>
+          </button>
+        </form>
+
+        <div id="auth-setup-note" class="auth-note hidden">
+          <span class="auth-note-icon" data-icon="shieldAlert" aria-hidden="true"></span>
+          <div>
+            <strong>Your privacy, your responsibility.</strong>
+            <p>Encrypted locally with PBKDF2-SHA256 and AES-256-GCM. No server or password recovery exists—keep your master password safe and back up regularly.</p>
+          </div>
+        </div>
+
+        <div class="auth-footer">
+          <div id="auth-import-wrap">
+            <div class="auth-divider"><span>Already have a vault?</span></div>
+            <button id="auth-import-btn" type="button" class="btn btn-outline btn-block btn-with-icon">
+              <span class="icon-inline" data-icon="importFile"></span>
+              <span>Import Backup (.vault)</span>
+            </button>
+          </div>
+          <input id="import-file-input" type="file" accept=".vault,.json" class="hidden" />
+          <p class="auth-version-credit"><span id="auth-version" class="num">v2.1.0</span> · Built by <strong>VISIRA</strong></p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- UNLOCKED APP SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="app-header">
+      <div class="header-left">
+        <span class="header-logo" data-icon="brandShieldHeader" aria-hidden="true"></span>
+        <div class="header-title-group">
+          <span class="header-title">VaultNest</span>
+          <span class="header-status">Unlocked</span>
+        </div>
+      </div>
+      <button id="header-lock-btn" type="button" class="header-lock-btn" aria-label="Lock vault" title="Lock Vault">
+        <span class="icon-inline icon-unlocked" data-icon="unlock"></span>
+        <span class="icon-inline icon-locked" data-icon="lock"></span>
+      </button>
+    </header>
+
+    <main class="app-main">
+      <!-- TAB 1: VAULT -->
+      <section id="tab-vault" class="tab-panel active" aria-label="Vault">
+        <div class="search-box">
+          <span class="icon-inline" data-icon="search" aria-hidden="true"></span>
+          <input id="search-input" type="search" placeholder="Search logins, banks, cards, notes..." autocomplete="off" />
+          <button id="search-clear-btn" type="button" class="icon-btn-dark hidden" aria-label="Clear search">&times;</button>
+        </div>
+
+        <div class="chip-row" role="tablist" aria-label="Filter categories">
+          <button type="button" class="chip active" data-filter="all">All</button>
+          <button type="button" class="chip" data-filter="login">Logins</button>
+          <button type="button" class="chip" data-filter="bank">Bank</button>
+          <button type="button" class="chip" data-filter="card">Cards</button>
+          <button type="button" class="chip" data-filter="note">Notes</button>
+        </div>
+
+        <div class="vault-meta-row">
+          <div id="vault-count" class="vault-count">0 items</div>
+          <button id="compact-toggle-btn" type="button" class="compact-toggle-btn" aria-pressed="false" title="Toggle compact view">
+            <span class="icon-inline" data-icon="compactList" aria-hidden="true"></span>
+            <span id="compact-toggle-label">Compact</span>
+          </button>
+        </div>
+        <div id="vault-list" class="vault-list"></div>
+      </section>
+
+      <!-- TAB 2: ADD / EDIT -->
+      <section id="tab-add" class="tab-panel" aria-label="Add item">
+        <div class="section-heading">
+          <h2 id="form-heading">Add new item</h2>
+          <button id="cancel-edit-btn" type="button" class="btn-link hidden">Cancel</button>
+        </div>
+
+        <div class="cat-grid" id="category-picker" role="radiogroup" aria-label="Item category">
+          <button type="button" class="cat-tile active" data-cat="login">
+            <span class="icon-inline" data-icon="login" aria-hidden="true"></span>
+            <span>Login</span>
+          </button>
+          <button type="button" class="cat-tile" data-cat="bank">
+            <span class="icon-inline" data-icon="bank" aria-hidden="true"></span>
+            <span>Bank</span>
+          </button>
+          <button type="button" class="cat-tile" data-cat="card">
+            <span class="icon-inline" data-icon="card" aria-hidden="true"></span>
+            <span>Card</span>
+          </button>
+          <button type="button" class="cat-tile" data-cat="note">
+            <span class="icon-inline" data-icon="note" aria-hidden="true"></span>
+            <span>Note</span>
+          </button>
+        </div>
+
+        <form id="item-form" class="card-panel" autocomplete="off">
+          <input type="hidden" id="edit-item-id" value="" />
+          <div id="dynamic-fields"></div>
+
+          <div class="custom-fields-section">
+            <div class="custom-fields-header">
+              <span class="field-label" style="margin:0">Custom Fields</span>
+              <button type="button" id="add-custom-field-btn" class="btn-add-custom">+ Add Field</button>
+            </div>
+            <div id="custom-fields-list" class="custom-fields-list"></div>
+          </div>
+
+          <div id="notes-field-slot"></div>
+
+          <div class="form-actions">
+            <button type="submit" id="save-item-btn" class="btn btn-primary btn-block">Save to Vault</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 3: SETTINGS -->
+      <section id="tab-settings" class="tab-panel" aria-label="Settings">
+        <div class="section-heading">
+          <h2>Settings</h2>
+        </div>
+
+        <div class="card-panel settings-group">
+          <div class="backup-header">
+            <div>
+              <h3 class="group-title" style="margin:0">Backup &amp; Sync</h3>
+              <p class="backup-sub">Encrypted local backups, ready for Drive or OneDrive</p>
+            </div>
+          </div>
+
+          <div class="about-rows" style="margin-bottom:12px">
+            <div class="about-row">
+              <span class="about-key">Last Backup</span>
+              <span id="last-backup-time" class="about-val num">Never</span>
+            </div>
+            <div id="linked-file-row" class="about-row hidden">
+              <div class="linked-file-meta">
+                <span class="about-key">Linked File</span>
+                <span id="linked-file-name" class="linked-file-sub">Not linked</span>
+              </div>
+              <div class="linked-file-actions">
+                <button id="link-file-btn" type="button" class="mini-pill-btn hidden">Link</button>
+                <button id="unlink-file-btn" type="button" class="mini-pill-btn danger hidden">Unlink</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="backup-btn-grid">
+            <button id="export-btn" type="button" class="btn btn-primary">Export .vault</button>
+            <button id="settings-import-btn" type="button" class="btn btn-dark">Import .vault</button>
+          </div>
+
+          <button id="export-docx-btn" type="button" class="settings-action-row" style="margin-top:10px">
+            <span>Export to Word (.docx)</span>
+            <span class="icon-inline chevron-icon" data-icon="chevronRight" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="card-panel settings-group">
+          <h3 class="group-title">Security</h3>
+          <button id="autolock-row-btn" type="button" class="settings-action-row" style="margin-top:10px" aria-haspopup="dialog">
+            <span>Auto-lock</span>
+            <span class="settings-row-right">
+              <span id="autolock-value-label" class="settings-row-value num">5 minutes</span>
+              <span class="icon-inline chevron-icon" data-icon="chevronRight" aria-hidden="true"></span>
+            </span>
+          </button>
+
+          <button id="privacy-blur-btn" type="button" class="settings-action-row" aria-pressed="false">
+            <span>Blur screen on app switch</span>
+            <span id="privacy-blur-status" class="state-pill">Off</span>
+          </button>
+
+          <button id="toggle-change-pw-btn" type="button" class="settings-action-row" aria-expanded="false" aria-controls="change-pw-form">
+            <span>Change master password</span>
+            <span class="icon-inline chevron-icon" data-icon="chevronRight" aria-hidden="true"></span>
+          </button>
+
+          <form id="change-pw-form" class="pw-change-form hidden" autocomplete="off">
+            <div class="input-with-action">
+              <input id="current-master-pw" type="password" placeholder="Current master password" required autocomplete="current-password" />
+              <button type="button" class="icon-btn" id="current-pw-toggle" data-icon="eye" aria-label="Show password" title="Show password"></button>
+            </div>
+            <div class="input-with-action">
+              <input id="new-master-pw" type="password" placeholder="New master password (8+ chars)" minlength="8" required autocomplete="new-password" />
+              <button type="button" class="icon-btn" id="new-pw-toggle" data-icon="eye" aria-label="Show password" title="Show password"></button>
+            </div>
+            <div class="input-with-action">
+              <input id="new-master-pw-confirm" type="password" placeholder="Confirm new master password" minlength="8" required autocomplete="new-password" />
+              <button type="button" class="icon-btn" id="confirm-new-pw-toggle" data-icon="eye" aria-label="Show password" title="Show password"></button>
+            </div>
+            <p id="change-pw-error" class="inline-notice hidden" role="alert"></p>
+            <button type="submit" id="save-master-pw-btn" class="btn btn-primary btn-block">Change Master Password</button>
+          </form>
+        </div>
+
+        <div class="card-panel settings-group">
+          <div class="about-header">
+            <span class="about-logo" data-icon="brandShieldHeader" aria-hidden="true"></span>
+            <div class="about-title-wrap">
+              <h3 class="group-title" style="margin:0">VaultNest</h3>
+              <span class="about-sub">Offline Encrypted Vault</span>
+            </div>
+            <span id="about-version" class="badge">v2.1.0</span>
+          </div>
+
+          <div class="about-rows">
+            <div class="about-row">
+              <span class="about-key">Encryption</span>
+              <span class="about-val num">AES-256-GCM</span>
+            </div>
+            <div class="about-row">
+              <span class="about-key">Last Saved</span>
+              <span id="about-updated" class="about-val num">—</span>
+            </div>
+          </div>
+
+          <button id="reset-vault-btn" type="button" class="btn btn-dark btn-block btn-with-icon">
+            <span class="icon-inline" data-icon="trash"></span>
+            <span>Erase Local Vault</span>
+          </button>
+        </div>
+
+        <footer class="settings-footer" aria-label="Credit">
+          <div class="footer-pill">
+            <span>Built with</span>
+            <span class="icon-inline footer-heart" data-icon="heart" aria-label="love"></span>
+            <span>by</span>
+            <strong class="footer-brand">VISIRA</strong>
+          </div>
+        </footer>
+      </section>
+    </main>
+
+    <!-- STRICTLY 3 BOTTOM TABS -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button type="button" class="nav-tab active" data-tab="vault" aria-current="page">
+        <span class="icon-inline" data-icon="navVault" aria-hidden="true"></span>
+        <span>Vault</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="add">
+        <span class="icon-inline" data-icon="navAdd" aria-hidden="true"></span>
+        <span>Add</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="settings">
+        <span class="nav-icon-wrap">
+          <span class="icon-inline" data-icon="navSettings" aria-hidden="true"></span>
+          <span id="backup-reminder-dot" class="nav-badge-dot hidden" title="Backup recommended"></span>
+        </span>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ITEM DETAIL SHEET -->
+  <div id="detail-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="modal-backdrop" id="detail-backdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-header-left">
+          <span id="detail-icon" class="item-icon detail-item-icon" aria-hidden="true"></span>
+          <div>
+            <h2 id="detail-title" class="modal-title">Item</h2>
+            <span id="detail-badge" class="badge">Login</span>
+          </div>
+        </div>
+        <div class="modal-header-actions">
+          <button id="detail-pin-btn" type="button" class="icon-btn" aria-label="Pin item" title="Pin to top"></button>
+          <button id="detail-duplicate-btn" type="button" class="icon-btn" data-icon="duplicate" aria-label="Duplicate item" title="Duplicate"></button>
+          <button id="detail-close-btn" type="button" class="icon-btn" aria-label="Close">&times;</button>
+        </div>
+      </div>
+      <div id="detail-fields" class="detail-fields"></div>
+      <div class="modal-actions">
+        <button id="detail-edit-btn" type="button" class="btn btn-primary btn-with-icon">
+          <span class="icon-inline" data-icon="edit"></span>
+          <span>Edit</span>
+        </button>
+        <button id="detail-delete-btn" type="button" class="btn btn-dark btn-with-icon">
+          <span class="icon-inline" data-icon="trash"></span>
+          <span>Delete</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IN-APP CONFIRM POPUP -->
+  <div id="confirm-modal" class="modal modal-center hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-backdrop" id="confirm-backdrop"></div>
+    <div class="confirm-card">
+      <h3 id="confirm-title" class="confirm-title">Are you sure?</h3>
+      <p id="confirm-message" class="confirm-message"></p>
+      <div class="confirm-actions">
+        <button id="confirm-cancel-btn" type="button" class="btn btn-outline">Cancel</button>
+        <button id="confirm-ok-btn" type="button" class="btn btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IN-APP DISABLE MASTER PASSWORD POPUP -->
+  <div id="disable-pw-modal" class="modal modal-center hidden" role="dialog" aria-modal="true" aria-labelledby="disable-pw-title">
+    <div class="modal-backdrop" id="disable-pw-backdrop"></div>
+    <div class="confirm-card">
+      <h3 id="disable-pw-title" class="confirm-title">Disable Master Password?</h3>
+      <p id="disable-pw-message" class="confirm-message" style="margin-bottom:14px">Enter your current master password to turn off password lock. Anyone on this device will be able to open your vault.</p>
+      <form id="disable-pw-form" autocomplete="off">
+        <div class="input-with-action" style="margin-bottom:10px">
+          <input id="disable-pw-input" type="password" placeholder="Current master password" required autocomplete="current-password" />
+          <button type="button" class="icon-btn" id="disable-pw-toggle" data-icon="eye" aria-label="Show password" title="Show password"></button>
+        </div>
+        <p id="disable-pw-error" class="inline-notice hidden" role="alert" style="margin-bottom:12px"></p>
+        <div class="confirm-actions">
+          <button id="disable-pw-cancel-btn" type="button" class="btn btn-outline">Keep On</button>
+          <button id="disable-pw-ok-btn" type="submit" class="btn btn-primary">Disable</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- IN-APP AUTO-LOCK PICKER POPUP -->
+  <div id="autolock-modal" class="modal modal-center hidden" role="dialog" aria-modal="true" aria-labelledby="autolock-modal-title">
+    <div class="modal-backdrop" id="autolock-backdrop"></div>
+    <div class="confirm-card">
+      <h3 id="autolock-modal-title" class="confirm-title" style="margin-bottom:12px">Auto-lock</h3>
+      <div id="autolock-options" class="option-list" role="radiogroup" aria-label="Auto-lock options">
+        <button type="button" class="option-item" data-val="exit"><span>On Exit</span><span class="option-check icon-inline" data-icon="check"></span></button>
+        <button type="button" class="option-item" data-val="1"><span>1 minute</span><span class="option-check icon-inline" data-icon="check"></span></button>
+        <button type="button" class="option-item" data-val="5"><span>5 minutes</span><span class="option-check icon-inline" data-icon="check"></span></button>
+        <button type="button" class="option-item" data-val="15"><span>15 minutes</span><span class="option-check icon-inline" data-icon="check"></span></button>
+        <button type="button" class="option-item" data-val="0"><span>Never (manual lock)</span><span class="option-check icon-inline" data-icon="check"></span></button>
+      </div>
+      <div style="margin-top:12px">
+        <button id="autolock-cancel-btn" type="button" class="btn btn-outline btn-block">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IN-APP SET DOCX PASSWORD POPUP -->
+  <div id="export-docx-modal" class="modal modal-center hidden" role="dialog" aria-modal="true" aria-labelledby="export-docx-title">
+    <div class="modal-backdrop" id="export-docx-backdrop"></div>
+    <div class="confirm-card">
+      <h3 id="export-docx-title" class="confirm-title">Set Word File Password</h3>
+      <p class="confirm-message" style="margin-bottom:14px">Choose a <strong>separate password (8+ characters)</strong> to encrypt your <strong>.docx</strong> file with ECMA-376 Agile AES-256 encryption.</p>
+      <form id="export-docx-form" autocomplete="off">
+        <div class="input-with-action" style="margin-bottom:10px">
+          <input id="export-docx-pw" type="password" placeholder="File password (8+ chars)" minlength="8" required autocomplete="new-password" />
+          <button type="button" class="icon-btn" id="export-docx-toggle-1" data-icon="eye" aria-label="Show password" title="Show password"></button>
+        </div>
+        <div class="input-with-action" style="margin-bottom:10px">
+          <input id="export-docx-pw-confirm" type="password" placeholder="Confirm file password" minlength="8" required autocomplete="new-password" />
+          <button type="button" class="icon-btn" id="export-docx-toggle-2" data-icon="eye" aria-label="Show password" title="Show password"></button>
+        </div>
+        <p id="export-docx-error" class="inline-notice hidden" role="alert" style="margin-bottom:12px"></p>
+        <div class="confirm-actions">
+          <button id="export-docx-cancel-btn" type="button" class="btn btn-outline">Cancel</button>
+          <button id="export-docx-ok-btn" type="submit" class="btn btn-primary">Encrypt &amp; Export</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PRIVACY CURTAIN (optional blur/cover on app switch) -->
+  <div id="privacy-curtain" class="privacy-curtain hidden" aria-hidden="true">
+    <div class="privacy-curtain-inner">
+      <div class="brand-badge" data-icon="brandShieldLarge"></div>
+      <div class="privacy-curtain-title">VaultNest</div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toast-text"></span>
+    <button id="toast-action-btn" type="button" class="toast-action-btn hidden"></button>
+  </div>
+
+  <script src="./vendor/docx-export.min.js?v=69"></script>
+  <script src="./icons.js?v=82"></script>
+  <script src="./crypto.js?v=44"></script>
+  <script src="./storage.js?v=83"></script>
+  <script src="./app.js?v=84"></script>
+</body>
+</html>
