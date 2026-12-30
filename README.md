@@ -189,7 +189,7 @@ AG_VaultNest/
 ├── storage.js          # IndexedDB, .vault import/export & File System Access link
 ├── icons.js            # Centralized SVG icon registry & faceted shield logo
 ├── manifest.json       # PWA manifest (installable offline app)
-├── sw.js               # Network-first offline service worker (vaultnest-v84)
+├── sw.js               # Hybrid offline service worker (vaultnest-v88: cache-first assets, network-first HTML)
 ├── fonts/              # Self-hosted Inter & Alata woff2 fonts
 ├── icons/              # SVG logo + 192x192 / 512x512 maskable PNG icons
 ├── vendor/             # Offline docx-export.min.js (ECMA-376 Agile AES-256)

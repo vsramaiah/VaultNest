@@ -352,12 +352,12 @@
     </div>
   </div>
 
-  <!-- IN-APP DISABLE MASTER PASSWORD POPUP -->
+  <!-- IN-APP PASSWORD VERIFICATION POPUP -->
   <div id="disable-pw-modal" class="modal modal-center hidden" role="dialog" aria-modal="true" aria-labelledby="disable-pw-title">
     <div class="modal-backdrop" id="disable-pw-backdrop"></div>
     <div class="confirm-card">
-      <h3 id="disable-pw-title" class="confirm-title">Disable Master Password?</h3>
-      <p id="disable-pw-message" class="confirm-message" style="margin-bottom:14px">Enter your current master password to turn off password lock. Anyone on this device will be able to open your vault.</p>
+      <h3 id="disable-pw-title" class="confirm-title">Verify Master Password</h3>
+      <p id="disable-pw-message" class="confirm-message" style="margin-bottom:14px">Enter your current master password to continue.</p>
       <form id="disable-pw-form" autocomplete="off">
         <div class="input-with-action" style="margin-bottom:10px">
           <input id="disable-pw-input" type="password" placeholder="Current master password" required autocomplete="current-password" />
@@ -365,8 +365,8 @@
         </div>
         <p id="disable-pw-error" class="inline-notice hidden" role="alert" style="margin-bottom:12px"></p>
         <div class="confirm-actions">
-          <button id="disable-pw-cancel-btn" type="button" class="btn btn-outline">Keep On</button>
-          <button id="disable-pw-ok-btn" type="submit" class="btn btn-primary">Disable</button>
+          <button id="disable-pw-cancel-btn" type="button" class="btn btn-outline">Cancel</button>
+          <button id="disable-pw-ok-btn" type="submit" class="btn btn-primary">Verify</button>
         </div>
       </form>
     </div>
@@ -430,8 +430,8 @@
 
   <script src="./vendor/docx-export.min.js?v=69"></script>
   <script src="./icons.js?v=82"></script>
-  <script src="./crypto.js?v=44"></script>
-  <script src="./storage.js?v=86"></script>
-  <script src="./app.js?v=87"></script>
+  <script src="./crypto.js?v=88"></script>
+  <script src="./storage.js?v=88"></script>
+  <script src="./app.js?v=88"></script>
 </body>
 </html>

@@ -100,10 +100,15 @@
 
   function generatePassword(length = 16) {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*_-+=?';
-    const random = crypto.getRandomValues(new Uint32Array(length));
+    const len = chars.length;
+    const limit = Math.floor(0x100000000 / len) * len;
+    const buf = new Uint32Array(1);
     let out = '';
-    for (let i = 0; i < length; i++) {
-      out += chars[random[i] % chars.length];
+    while (out.length < length) {
+      crypto.getRandomValues(buf);
+      if (buf[0] < limit) {
+        out += chars[buf[0] % len];
+      }
     }
     return out;
   }

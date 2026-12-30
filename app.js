@@ -2108,9 +2108,14 @@
 
       // Step 3: Build real .docx & encrypt with ECMA-376 Agile AES-256 (never fall back to unencrypted)
       const btn = $('export-docx-btn');
-      const prevLabel = btn.textContent;
+      const labelEl = btn.querySelector('span:not(.icon-inline)');
+      const prevLabel = labelEl ? labelEl.textContent : btn.textContent;
       btn.disabled = true;
-      btn.textContent = 'Encrypting .docx...';
+      if (labelEl) {
+        labelEl.textContent = 'Encrypting .docx...';
+      } else {
+        btn.textContent = 'Encrypting .docx...';
+      }
 
       try {
         const snapshotItems = JSON.parse(JSON.stringify(state.vault.items));
@@ -2140,7 +2145,11 @@
         }
       } finally {
         btn.disabled = false;
-        btn.textContent = prevLabel;
+        if (labelEl) {
+          labelEl.textContent = prevLabel;
+        } else {
+          btn.textContent = prevLabel;
+        }
       }
     });
 
@@ -2350,18 +2359,18 @@
           }
         });
       } catch (err) {
-        // Keep oldPassword and oldEnvelope intact in memory on any failure
+        // Keep oldPassword and oldEnvelope intact ONLY if this exact session is still active
         const msg = err && err.message === 'WRONG_PASSWORD'
           ? 'Incorrect current master password.'
           : 'Could not update master password. Your old password is unchanged.';
-        if (isSameSession() && !state.lockPending) {
+        if (isSameSession()) {
           state.masterPassword = oldPassword;
           state.envelope = oldEnvelope;
-          showErr(msg);
-        } else {
-          state.masterPassword = oldPassword;
-          state.envelope = oldEnvelope;
-          showToast(msg);
+          if (!state.lockPending) {
+            showErr(msg);
+          } else {
+            showToast(msg);
+          }
         }
       } finally {
         state.isChangingPassword = false;

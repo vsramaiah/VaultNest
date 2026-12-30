@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vaultnest-v87';
+const CACHE_NAME = 'vaultnest-v88';
 const ASSETS = [
   './',
   './index.html',
@@ -7,9 +7,9 @@ const ASSETS = [
   './fonts/alata-latin.woff2',
   './vendor/docx-export.min.js?v=69',
   './icons.js?v=82',
-  './crypto.js?v=44',
-  './storage.js?v=86',
-  './app.js?v=87',
+  './crypto.js?v=88',
+  './storage.js?v=88',
+  './app.js?v=88',
   './manifest.json',
   './icons/icon.svg?v=57',
   './icons/icon-192.png?v=57',

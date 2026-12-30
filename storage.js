@@ -31,6 +31,8 @@
       req.onsuccess = () => resolve(req.result || null);
       req.onerror = () => reject(req.error);
       tx.oncomplete = () => db.close();
+      tx.onerror = () => db.close();
+      tx.onabort = () => db.close();
     });
   }
 
@@ -42,6 +44,8 @@
       req.onsuccess = () => resolve();
       req.onerror = () => reject(req.error);
       tx.oncomplete = () => db.close();
+      tx.onerror = () => db.close();
+      tx.onabort = () => db.close();
     });
   }
 
@@ -53,6 +57,8 @@
       req.onsuccess = () => resolve();
       req.onerror = () => reject(req.error);
       tx.oncomplete = () => db.close();
+      tx.onerror = () => db.close();
+      tx.onabort = () => db.close();
     });
   }
 
