@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=57" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png?v=57" />
-  <link rel="stylesheet" href="./styles.css?v=84" />
+  <link rel="stylesheet" href="./styles.css?v=85" />
 </head>
 <body>
   <!-- AUTH / LOCK SCREEN -->
@@ -22,7 +22,7 @@
       <div class="auth-hero">
         <div class="brand-badge" data-icon="brandShieldLarge" aria-hidden="true"></div>
         <h1 class="brand-title">Welcome to VaultNest</h1>
-        <p id="auth-subtitle" class="auth-subtitle">Your private offline vault</p>
+        <p id="auth-subtitle" class="auth-subtitle">Enter your master password to access your vault</p>
       </div>
 
       <div class="auth-sheet">
@@ -66,7 +66,7 @@
         </div>
 
         <div class="auth-footer">
-          <div id="auth-import-wrap">
+          <div id="auth-import-wrap" class="hidden">
             <div class="auth-divider"><span>Already have a vault?</span></div>
             <button id="auth-import-btn" type="button" class="btn btn-outline btn-block btn-with-icon">
               <span class="icon-inline" data-icon="importFile"></span>
@@ -431,7 +431,7 @@
   <script src="./vendor/docx-export.min.js?v=69"></script>
   <script src="./icons.js?v=82"></script>
   <script src="./crypto.js?v=44"></script>
-  <script src="./storage.js?v=83"></script>
-  <script src="./app.js?v=84"></script>
+  <script src="./storage.js?v=86"></script>
+  <script src="./app.js?v=87"></script>
 </body>
 </html>

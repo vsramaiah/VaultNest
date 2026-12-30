@@ -1,15 +1,15 @@
-const CACHE_NAME = 'vaultnest-v84';
+const CACHE_NAME = 'vaultnest-v87';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=84',
+  './styles.css?v=85',
   './fonts/inter-latin.woff2',
   './fonts/alata-latin.woff2',
   './vendor/docx-export.min.js?v=69',
   './icons.js?v=82',
   './crypto.js?v=44',
-  './storage.js?v=83',
-  './app.js?v=84',
+  './storage.js?v=86',
+  './app.js?v=87',
   './manifest.json',
   './icons/icon.svg?v=57',
   './icons/icon-192.png?v=57',
@@ -31,18 +31,38 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-/* Network-first so updates show immediately while still working offline */
+/* Cache-first for versioned assets/fonts (instant startup), network-first for HTML navigation */
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const req = event.request;
+  const url = new URL(req.url);
+  const isNav = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+
+  if (!isNav && (url.searchParams.has('v') || /\.(woff2|png|svg)$/.test(url.pathname))) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((response) => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return response;
+        });
+      })
+    );
+    return;
+  }
+
   event.respondWith(
-    fetch(event.request)
+    fetch(req)
       .then((response) => {
         if (response && response.status === 200 && response.type === 'basic') {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
         }
         return response;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => caches.match(req))
   );
 });

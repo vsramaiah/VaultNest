@@ -1442,8 +1442,13 @@
   }
 
   async function init() {
-    state.envelope = await VaultStorage.loadEnvelope();
-    const meta = await VaultStorage.loadMeta();
+    const canLinkFiles = VaultStorage.supportsFileSystemAccess();
+    const [envelope, meta, linkedHandle] = await Promise.all([
+      VaultStorage.loadEnvelope(),
+      VaultStorage.loadMeta(),
+      canLinkFiles ? VaultStorage.loadFileHandle().catch(() => null) : Promise.resolve(null)
+    ]);
+    state.envelope = envelope;
     if (meta && meta.autoLockSetting !== undefined) {
       state.autoLockSetting = String(meta.autoLockSetting);
     } else if (meta && typeof meta.autoLockMinutes === 'number') {
@@ -1465,13 +1470,7 @@
     syncCompactViewUI();
     syncPrivacyBlurUI();
 
-    if (VaultStorage.supportsFileSystemAccess()) {
-      try {
-        state.linkedFileHandle = await VaultStorage.loadFileHandle();
-      } catch (e) {
-        state.linkedFileHandle = null;
-      }
-    }
+    state.linkedFileHandle = linkedHandle || null;
     syncLinkedFileUI();
 
     // Legacy no-password migration: never display data until user sets an 8+ char master password
